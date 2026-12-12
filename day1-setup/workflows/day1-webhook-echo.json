@@ -1,0 +1,127 @@
+{
+  "name": "Day 1 - Webhook: echo with Respond to Webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "day1-echo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b6a3f96b-98ec-4764-a992-60cc1d94aff6",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "34966803-c564-44e8-a107-d9933acd5d74"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "04c695a4-5378-4bc2-b381-9f4482a60c15",
+              "name": "received",
+              "value": "={{ $json.body }}",
+              "type": "object"
+            },
+            {
+              "id": "df75957f-ec51-424b-8830-8497cad60f58",
+              "name": "content_type",
+              "value": "={{ $json.headers['content-type'] }}",
+              "type": "string"
+            },
+            {
+              "id": "6cb9c381-07e8-40e5-85e2-4df1a79606a1",
+              "name": "received_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "e302b88c-ab7f-4038-acd5-af6e08bb7a64",
+              "name": "message",
+              "value": "=Hello {{ $json.body.name ?? 'stranger' }}, n8n got your request",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "709e9034-d635-4deb-8041-6842d730fd19",
+      "name": "Build reply",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "342e4d91-96dd-47a4-aabf-ee4727c3e334",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Day 1: Webhook trigger\nClick **Test workflow**, then from a terminal:\n```\ncurl -X POST http://localhost:5678/webhook-test/day1-echo -H \"Content-Type: application/json\" -d '{\"name\":\"Priya\"}'\n```\nAfter **Activate**, the production URL is `/webhook/day1-echo` (no `-test`). Test URL only works while the editor is listening; production only while active.",
+        "width": 460,
+        "height": 300
+      },
+      "id": "0aafa403-0247-41ea-9c4c-7e198bba61c8",
+      "name": "Note 5653",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -340
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Build reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build reply": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

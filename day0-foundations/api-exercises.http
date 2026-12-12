@@ -1,0 +1,65 @@
+### Free practice API, no key needed. Use VS Code "REST Client" extension: click "Send Request" above each block.
+@base = https://jsonplaceholder.typicode.com
+
+### 1. GET a list (array). Note: 100 items, status 200
+GET {{base}}/posts
+
+### 2. GET with query string filter
+GET {{base}}/posts?userId=1
+
+### 3. Pagination with _page and _limit. Compare the "Link" header for next/last pages
+GET {{base}}/posts?_page=2&_limit=10
+
+### 4. GET one item (object)
+GET {{base}}/posts/1
+
+### 5. Nested resource
+GET {{base}}/posts/1/comments
+
+### 6. 404 Not Found
+GET {{base}}/posts/99999
+
+### 7. POST create. Returns 201 Created with a new id
+POST {{base}}/posts
+Content-Type: application/json
+
+{
+  "title": "Lead from Instagram",
+  "body": "Wants fee details for the JEE batch",
+  "userId": 1
+}
+
+### 8. PATCH partial update
+PATCH {{base}}/posts/1
+Content-Type: application/json
+
+{
+  "title": "Updated title only"
+}
+
+### 9. PUT full replace
+PUT {{base}}/posts/1
+Content-Type: application/json
+
+{
+  "id": 1,
+  "title": "Replaced",
+  "body": "Everything else is replaced too",
+  "userId": 1
+}
+
+### 10. DELETE
+DELETE {{base}}/posts/1
+
+### 11. Auth header practice: httpbin echoes back what you send
+GET https://httpbin.org/bearer
+Authorization: Bearer my-test-token
+
+### 12. Same endpoint without the header: expect 401
+GET https://httpbin.org/bearer
+
+### 13. Rate limit / server error simulation
+GET https://httpbin.org/status/429
+
+### 14.
+GET https://httpbin.org/status/500

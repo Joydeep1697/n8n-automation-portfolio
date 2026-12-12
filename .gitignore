@@ -1,0 +1,6 @@
+.env
+*.env.local
+n8n_data/
+pg_data/
+.DS_Store
+node_modules/

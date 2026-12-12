@@ -1,0 +1,205 @@
+{
+  "name": "Day 1 - Form: enquiry form to Google Sheets CRM",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Enquiry form",
+        "formDescription": "Tell us what you're looking for and we'll get back to you within the hour.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Phone",
+              "placeholder": "98xxxxxxxx",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "Interested in",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Course fees"
+                  },
+                  {
+                    "option": "Batch timings"
+                  },
+                  {
+                    "option": "Demo class"
+                  },
+                  {
+                    "option": "Other"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Message",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Thanks! We'll contact you shortly."
+            }
+          }
+        }
+      },
+      "id": "761663b8-a585-48f5-a028-e43ebee5c97a",
+      "name": "Enquiry form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "d9c1807b-1e57-43ff-be15-44e24e5814fb"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d2e0afbc-943d-4b87-bb4b-98abdd103160",
+              "name": "name",
+              "value": "={{ $json.Name.trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "d12d6556-d768-485f-842c-f340851bc4ee",
+              "name": "phone",
+              "value": "={{ '+91' + String($json.Phone).replace(/\\D/g, '').slice(-10) }}",
+              "type": "string"
+            },
+            {
+              "id": "5e3375f7-0412-45ae-9353-fbed31850500",
+              "name": "email",
+              "value": "={{ ($json.Email || '').toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "c6e4fc52-7da0-48e8-9d24-9b82202453b6",
+              "name": "interest",
+              "value": "={{ $json['Interested in'] }}",
+              "type": "string"
+            },
+            {
+              "id": "fc869e82-124c-404c-ae40-2160c6e50c1b",
+              "name": "message",
+              "value": "={{ $json.Message || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "7b7589e1-4696-4bc8-987c-d6715e6d8680",
+              "name": "source",
+              "value": "website_form",
+              "type": "string"
+            },
+            {
+              "id": "124ebc56-d599-4c20-9a1f-ac5085397be8",
+              "name": "created_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f969a8bd-c6d9-497d-8905-e88ac035c2b5",
+      "name": "Normalise lead",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "f8798fd6-7765-4c6e-b059-08279d4843aa",
+      "name": "Append lead to CRM sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Day 1: Form trigger\nSheet tab **Leads** with header row: `name, phone, email, interest, message, source, created_at`.\n\n**Normalise lead** trims the name, converts any phone format to +91 and lower-cases email: the same cleaning LeadPilot uses on Day 6.",
+        "width": 440,
+        "height": 260
+      },
+      "id": "666d0550-17c3-4b1a-826b-eba4b7444935",
+      "name": "Note e938",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -300
+      ]
+    }
+  ],
+  "connections": {
+    "Enquiry form": {
+      "main": [
+        [
+          {
+            "node": "Normalise lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalise lead": {
+      "main": [
+        [
+          {
+            "node": "Append lead to CRM sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "info": {
+    "name": "Day 0 - REST API practice",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "https://jsonplaceholder.typicode.com"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET a list (array). Note: 100 items, status 200",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/posts"
+      }
+    },
+    {
+      "name": "GET with query string filter",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/posts?userId=1"
+      }
+    },
+    {
+      "name": "Pagination with _page and _limit. Compare the \"Link\" header for next/last pages",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/posts?_page=2&_limit=10"
+      }
+    },
+    {
+      "name": "GET one item (object)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/posts/1"
+      }
+    },
+    {
+      "name": "Nested resource",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/posts/1/comments"
+      }
+    },
+    {
+      "name": "404 Not Found",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/posts/99999"
+      }
+    },
+    {
+      "name": "POST create. Returns 201 Created with a new id",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/posts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Lead from Instagram\",\n  \"body\": \"Wants fee details for the JEE batch\",\n  \"userId\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "PATCH partial update",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/posts/1",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Updated title only\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "PUT full replace",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/posts/1",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": 1,\n  \"title\": \"Replaced\",\n  \"body\": \"Everything else is replaced too\",\n  \"userId\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "DELETE",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base}}/posts/1"
+      }
+    },
+    {
+      "name": "Auth header practice: httpbin echoes back what you send",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer my-test-token"
+          }
+        ],
+        "url": "https://httpbin.org/bearer"
+      }
+    },
+    {
+      "name": "Same endpoint without the header: expect 401",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "https://httpbin.org/bearer"
+      }
+    },
+    {
+      "name": "Rate limit / server error simulation",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "https://httpbin.org/status/429"
+      }
+    },
+    {
+      "name": "GET https://httpbin.org/status/500",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "https://httpbin.org/status/500"
+      }
+    }
+  ]
+}

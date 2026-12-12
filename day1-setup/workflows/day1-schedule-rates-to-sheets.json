@@ -1,0 +1,189 @@
+{
+  "name": "Day 1 - Schedule: daily exchange rates to Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "8bcaac71-51e3-4567-94e9-89b347c76f8b",
+      "name": "Every day at 9 am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.frankfurter.dev/v1/latest",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "base",
+              "value": "USD"
+            },
+            {
+              "name": "symbols",
+              "value": "INR,EUR,AED"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "22b8f428-6c10-4db4-ba07-edb5ad2b8786",
+      "name": "Get exchange rates",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e51a2a68-486d-4fe7-9652-ef88ac9ed81c",
+              "name": "date",
+              "value": "={{ $json.date }}",
+              "type": "string"
+            },
+            {
+              "id": "b65d44dc-1283-4472-b3e9-d61abbbbbc24",
+              "name": "usd_inr",
+              "value": "={{ $json.rates.INR }}",
+              "type": "number"
+            },
+            {
+              "id": "b7ffdc3b-fd2d-48e5-8d00-e421db58e162",
+              "name": "usd_eur",
+              "value": "={{ $json.rates.EUR }}",
+              "type": "number"
+            },
+            {
+              "id": "e26eddd1-db06-4955-9487-c72ac41e6782",
+              "name": "usd_aed",
+              "value": "={{ $json.rates.AED }}",
+              "type": "number"
+            },
+            {
+              "id": "961fdcff-ba4f-4736-907b-377fdb96958e",
+              "name": "fetched_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "cd618afc-122c-4385-a46f-bd891875863e",
+      "name": "Shape row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Rates"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "7a31527a-16c1-4d3b-86a4-67063f7013e3",
+      "name": "Append to Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Day 1: Schedule trigger\n1. Make a Google Sheet with a tab **Rates** and header row: `date, usd_inr, usd_eur, usd_aed, fetched_at`.\n2. Paste its URL into **Append to Google Sheet** and pick your Google Sheets OAuth2 credential.\n3. Click **Test workflow**, check the sheet, then **Activate** to run daily.\n\nThe HTTP node has Retry On Fail (3 tries, 3 s).",
+        "width": 420,
+        "height": 260
+      },
+      "id": "8a114c3c-1eda-4bb4-9d77-a66ff7e2b7cd",
+      "name": "Note 28a9",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -320
+      ]
+    }
+  ],
+  "connections": {
+    "Every day at 9 am": {
+      "main": [
+        [
+          {
+            "node": "Get exchange rates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get exchange rates": {
+      "main": [
+        [
+          {
+            "node": "Shape row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape row": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
